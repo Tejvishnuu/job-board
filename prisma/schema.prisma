@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Job {
+  id                     String   @id @default(cuid())
+  jobRole                String
+  jobDescription         String
+  jobIdNumber            String   @unique
+  jobDatePost            DateTime
+  registrationDeadline   DateTime
+  jobLocation            String
+  qualification          String
+  preferredQualification String?
+  applyLink              String      // keep (we will auto-fill it)
+  applySlug              String   @unique // NEW
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  applications           JobApplication[]
+}
+
+model JobApplication {
+  id           String   @id @default(cuid())
+  jobId        String
+  job          Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  fullName     String
+  email        String
+  phone        String?
+  portfolioUrl String?
+  coverLetter  String?
+
+  createdAt    DateTime @default(now())
+}
+
+
+model Admin {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now())
+}
